@@ -710,7 +710,11 @@ fun! <sid>WidenRegionMulti(content, instn) abort "{{{1
 			let first    = range[0]
 			let pattern  = printf("%s %%s %s %s %s%s", c_s, "NrrwRgn".key,
 					\ "buffer:", simplify(bufname(buf+0)), c_e)
-			let indexs   = index(a:content, printf(pattern, 'Start')) + 1
+			let region_range = first == last ? printf(":%d", first)
+					\ : printf(":%d-%d", first, last)
+			let start_marker = printf("%s Start NrrwRgn%s buffer: %s%s%s",
+					\ c_s, key, simplify(bufname(buf+0)), region_range, c_e)
+			let indexs   = index(a:content, start_marker) + 1
 			let indexe   = index(a:content, printf(pattern, 'End')) - 1
 			if indexs <= 0 || indexe < -1
 				call s:WarningMsg("Skipping Region ". key)
