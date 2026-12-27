@@ -166,6 +166,8 @@ fun! <sid>CleanRegions() abort "{{{1
 	 unlet! s:nrrw_rgn_buf
 endfun
 
+" Dictionary keys are strings, so sort(..., 'n') compares their quoted
+" representations as zero.  Use this comparator for numeric keys.
 fun! <sid>CompareNumbers(a1,a2) abort "{{{1
 	return (a:a1+0) == (a:a2+0) ? 0 : (a:a1+0) > (a:a2+0) ? 1 : -1
 endfun
@@ -177,7 +179,7 @@ fun! <sid>ParseList(dict) "{{{1
 	let outdict = {}
     let i=1
 	let list = a:dict
-	for buf in sort(keys(a:dict), (s:numeric_sort ? 'n' : '<sid>CompareNumbers'))
+	for buf in sort(keys(a:dict), '<sid>CompareNumbers')
 		let result = {}
 		let start  = 0
 		let temp   = 0
@@ -1070,12 +1072,12 @@ fun! nrrwrgn#NrrwRgnDoMulti(...) abort "{{{1
 	let lines=[]
 	let buffer=[]
 
-	for buf in sort(keys(s:nrrw_rgn_buf), (s:numeric_sort ? 'n' : "<sid>CompareNumbers"))
+	for buf in sort(keys(s:nrrw_rgn_buf), '<sid>CompareNumbers')
 		if buf !=? bufnr('%')
 			exe ":noa " . buf. "b"
 		endif
 		let keys = keys(s:nrrw_rgn_buf[buf])
-		call sort(keys, (s:numeric_sort ? 'n' : "<sid>CompareNumbers"))
+		call sort(keys, '<sid>CompareNumbers')
 		"for [ nr,lines] in items(s:nrrw_rgn_buf)
 		let [c_s, c_e] =  <sid>ReturnComments()
 		for nr in keys
