@@ -6,7 +6,7 @@ Test=`basename $PWD`
 dir="$(realpath ../..)"
 cp 1.txt 1.txt.mod || exit 1
 
-LC_ALL=C vim -u NONE -N \
+LC_ALL=C vim -u NONE -N -i NONE \
     --cmd "set runtimepath^=$dir noswapfile hidden" \
     -c "sil :so $dir/plugin/NrrwRgn.vim" \
     -c ':e 1.txt.mod' \

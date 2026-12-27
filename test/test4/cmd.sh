@@ -3,9 +3,8 @@ Test="Test4"
 cp 1.txt 1.txt.mod || exit 1
 dir="$(realpath ../..)"
 
-LC_ALL=C vim -u NONE -N \
-    --cmd "set runtimepath^=$dir" \
-    --cmd ':set noswapfile hidden' \
+LC_ALL=C vim -u NONE -N -i NONE \
+    --cmd "set runtimepath^=$dir noswapfile hidden" \
     -c "sil :so $dir/plugin/NrrwRgn.vim" \
     -c ':e 1.txt.mod' \
     -c 'let original = bufnr("%")' \

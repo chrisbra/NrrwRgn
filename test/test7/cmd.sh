@@ -4,8 +4,8 @@
 Test=`basename $PWD`
 
 dir="$(realpath ../..)"
-LC_ALL=C vim -u NONE -N \
-    --cmd ':set noswapfile hidden' \
+LC_ALL=C vim -u NONE -N -i NONE \
+    --cmd "set runtimepath^=$dir noswapfile hidden" \
     -c "sil :so $dir/plugin/NrrwRgn.vim" \
     -c ':e 1.txt' \
     -c ':saveas! 1.txt.mod' \
@@ -13,7 +13,7 @@ LC_ALL=C vim -u NONE -N \
     -c ':q!' \
     -c ':set modifiable' \
     -c ':$put =string(getmatches())' \
-    -c ':wq!'
+    -c ':wq!' || exit 1
 
 rt=$(diff -uN0 <(cat *.mod) <(cat *.ok))
 if [ "$?" -ne 0 ]; then
