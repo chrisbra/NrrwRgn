@@ -2,7 +2,7 @@
 " -------------------------------------------------------------
 " Version:		0.34
 " Maintainer:	Christian Brabandt <cb@256bit.org>
-" Last Change: Wed, 05 Nov 2025 21:31:30 +0000
+" Last Change:	Sun, 27 Dec 2026
 " Script:		http://www.vim.org/scripts/script.php?script_id=3075
 " Copyright:	(c) 2009-2015 by Christian Brabandt
 "				The VIM LICENSE applies to NrrwRgn.vim
@@ -338,7 +338,7 @@ fun! <sid>UpdateOrigWin() abort "{{{
 		exe ":noa" cur_win "wincmd w"
 		let b:nrrw_rgn_prev_pos = getpos(".")
 	endtry
-endfun!
+endfun
 
 fun! <sid>SetupBufWriteCmd(instn) "{{{1
 	if !exists("#NrrwRgn".a:instn."#BufWriteCmd#<buffer>")
@@ -704,15 +704,18 @@ fun! <sid>WidenRegionMulti(content, instn) abort "{{{1
 		" otherwise, changing lines in between messes up the
 		" list of lines that still need to put back from the
 		" narrowed buffer to the original buffer
-		for key in sort(keys(s:nrrw_rgn_lines[a:instn].multi[buf]),
-			\ (s:numeric_sort ? 'n' : "<sid>CompareNumbers"))
+		for key in sort(keys(s:nrrw_rgn_lines[a:instn].multi[buf]), '<sid>CompareNumbers')
 			let adjust   = line('$') - lastline
 			let range    = s:nrrw_rgn_lines[a:instn].multi[buf][key]
 			let last     = (len(range)==2) ? range[1] : range[0]
 			let first    = range[0]
 			let pattern  = printf("%s %%s %s %s %s%s", c_s, "NrrwRgn".key,
 					\ "buffer:", simplify(bufname(buf+0)), c_e)
-			let indexs   = index(a:content, printf(pattern, 'Start')) + 1
+			let region_range = first == last ? printf(":%d", first)
+					\ : printf(":%d-%d", first, last)
+			let start_marker = printf("%s Start NrrwRgn%s buffer: %s%s%s",
+					\ c_s, key, simplify(bufname(buf+0)), region_range, c_e)
+			let indexs   = index(a:content, start_marker) + 1
 			let indexe   = index(a:content, printf(pattern, 'End')) - 1
 			if indexs <= 0 || indexe < -1
 				call s:WarningMsg("Skipping Region ". key)
@@ -1566,8 +1569,8 @@ fun! nrrwrgn#LastNrrwRgn(bang) abort "{{{1
 		" Start visual mode
 		exe "keepj norm!" s:nrrw_rgn_lines['last'][2]
 		exe "keepj" s:nrrw_rgn_lines['last'][1][1][0]
-		if col(s:nrrw_rgn_lines['last'][1][1][1]) == col('$') &&
-		\ s:nrrw_rgn_lines['last'][2] == ''
+		if s:nrrw_rgn_lines['last'][2] ==# "\<C-V>" &&
+		\ s:nrrw_rgn_lines['last'][1][1][1] == virtcol('$')
 			" Best guess
 			exe "keepj $"
 		else

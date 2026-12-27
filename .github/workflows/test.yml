@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y vim util-linux
+
+      - name: Show Vim version
+        run: vim --version
+
+      - name: Run tests
+        env:
+          TERM: xterm
+        run: script -q -e -c 'make test' /dev/null </dev/null
+
+      - name: Verify test fixtures are unchanged
+        run: git diff --exit-code -- test/
