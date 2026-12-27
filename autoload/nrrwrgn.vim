@@ -2,7 +2,7 @@
 " -------------------------------------------------------------
 " Version:		0.34
 " Maintainer:	Christian Brabandt <cb@256bit.org>
-" Last Change: Wed, 05 Nov 2025 21:31:30 +0000
+" Last Change:	Sun, 27 Dec 2026
 " Script:		http://www.vim.org/scripts/script.php?script_id=3075
 " Copyright:	(c) 2009-2015 by Christian Brabandt
 "				The VIM LICENSE applies to NrrwRgn.vim
@@ -336,7 +336,7 @@ fun! <sid>UpdateOrigWin() abort "{{{
 		exe ":noa" cur_win "wincmd w"
 		let b:nrrw_rgn_prev_pos = getpos(".")
 	endtry
-endfun!
+endfun
 
 fun! <sid>SetupBufWriteCmd(instn) "{{{1
 	if !exists("#NrrwRgn".a:instn."#BufWriteCmd#<buffer>")
@@ -1568,8 +1568,8 @@ fun! nrrwrgn#LastNrrwRgn(bang) abort "{{{1
 		" Start visual mode
 		exe "keepj norm!" s:nrrw_rgn_lines['last'][2]
 		exe "keepj" s:nrrw_rgn_lines['last'][1][1][0]
-		if col(s:nrrw_rgn_lines['last'][1][1][1]) == col('$') &&
-		\ s:nrrw_rgn_lines['last'][2] == ''
+		if s:nrrw_rgn_lines['last'][2] ==# "\<C-V>" &&
+		\ s:nrrw_rgn_lines['last'][1][1][1] == virtcol('$')
 			" Best guess
 			exe "keepj $"
 		else
