@@ -504,6 +504,44 @@ func! s:Test_multi_resize() abort
     call s:Buffer(original, ['head', 'A', 'B', 'new', 'gap', 'C', 'tail'], 'adjust second region after resizing first')
 endfunc
 
+func! s:Test_multi_repeated_write() abort
+    " Regression for #95: the range in a start marker is informational, so the
+    " regions must still be found, and keep their boundaries, on later writes.
+    let original = s:Open('source.txt',
+                \ ['keep 1', 'first A', 'first B', 'keep 4', 'keep 5', 'second A', 'keep 7'])
+    2,3NRP
+    6NRP
+    NRM
+    call s:CheckMarkers([':2-3', ':6'])
+    " Resize the first region before the first write.
+    call assert_equal(0, deletebufline(bufnr('%'), s:UniqueLine('first B')))
+    write
+    call s:Buffer(original, ['keep 1', 'first A', 'keep 4', 'keep 5', 'second A', 'keep 7'],
+                \ 'first write after shrinking the first region')
+    " Then modify the other region and write again.
+    call s:EditLine('second A', 'second A edited')
+    write
+    call s:Buffer(original, ['keep 1', 'first A', 'keep 4', 'keep 5', 'second A edited', 'keep 7'],
+                \ 'second write keeps the region boundaries')
+endfunc
+
+func! s:Test_multi_emptied_region() abort
+    " An emptied region has no lines left, a later write must not delete others.
+    let original = s:Open('source.txt',
+                \ ['keep 1', 'first A', 'first B', 'keep 4', 'keep 5', 'second A', 'keep 7'])
+    2,3NRP
+    6NRP
+    NRM
+    call assert_equal(0, deletebufline(bufnr('%'), s:UniqueLine('first A'), s:UniqueLine('first B')))
+    write
+    call s:Buffer(original, ['keep 1', 'keep 4', 'keep 5', 'second A', 'keep 7'],
+                \ 'first write after emptying the first region')
+    call s:EditLine('second A', 'second A edited')
+    write
+    call s:Buffer(original, ['keep 1', 'keep 4', 'keep 5', 'second A edited', 'keep 7'],
+                \ 'second write after an emptied region')
+endfunc
+
 func! s:Test_multi_buffers() abort
     " Regression for range-bearing start markers (e6f29bd).
     let first = s:Open('first file.txt', ['first', 'keep first'])
