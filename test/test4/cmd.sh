@@ -1,20 +1,21 @@
 #!/bin/bash
-#set -x
-
 Test="Test4"
-
+cp 1.txt 1.txt.mod || exit 1
 dir="$(realpath ../..)"
+
 LC_ALL=C vim -u NONE -N \
+    --cmd "set runtimepath^=$dir" \
     --cmd ':set noswapfile hidden' \
     -c "sil :so $dir/plugin/NrrwRgn.vim" \
-    -c ':e 1.txt' \
+    -c ':e 1.txt.mod' \
+    -c 'let original = bufnr("%")' \
     -c 'sil :1,$NR!' \
-    -c 'sil :$put =\"Added Line\"' \
+    -c 'let narrowed = bufnr("%")' \
+    -c 'call append(line("$"), "Added Line")' \
     -c ':w|b#' \
-    -c ':saveas! 1.txt.mod' \
-    -c '2b|w|b#|b#' \
-    -c 'sil :$put =\"Added another Line\"' \
-    -c ':w|b#|wq!'
+    -c 'execute "buffer " . narrowed | w | b# | b#' \
+    -c 'call append(line("$"), "Added another Line")' \
+    -c 'w | execute "buffer " . original | wq!' || exit 1
 
 rt=$(diff -uN0 <(cat *.mod) <(cat *.ok))
 if [ "$?" -ne 0 ]; then
