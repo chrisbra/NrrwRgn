@@ -433,6 +433,30 @@ func! s:Test_window_region() abort
 endfunc
 
 " Multi-region selection and synchronization ------------------------------
+func! s:MultiOrder(count) abort
+    let input = []
+    let expected = []
+    for number in range(1, a:count)
+        let text = printf('ITEM%03d', number)
+        call extend(input, [text, 'separator'])
+        call add(expected, text)
+    endfor
+    let original = s:Open('ordered.txt', input)
+    global/^ITEM/NRP
+    NRM
+    let actual = filter(getline(1, '$'), 'v:val =~# "^ITEM"')
+    call assert_equal(expected, actual, 'regions appear in source order')
+
+    let changed_region = a:count >= 10 ? 10 : 1
+    call append(s:UniqueLine(printf('ITEM%03d', changed_region)), 'INSERTED')
+    call s:EditLine(printf('ITEM%03d', a:count), 'LAST-EDITED')
+    write
+    let expected_source = copy(input)
+    call insert(expected_source, 'INSERTED', 2 * changed_region - 1)
+    let expected_source[-2] = 'LAST-EDITED'
+    call s:Buffer(original, expected_source, 'growing an early region preserves later regions')
+endfunc
+
 func! s:Test_multi_single() abort
     let original = s:Open('source.txt', ['head', 'one', 'tail'])
     2NRP
@@ -583,6 +607,8 @@ try
     execute 'source ' . fnameescape($NR_ROOT . '/plugin/NrrwRgn.vim')
     if has_key(s:line_cases, $NR_CASE)
         call s:LineCase(s:line_cases[$NR_CASE])
+    elseif $NR_CASE =~# '^multi_order_\d\+$'
+        call s:MultiOrder(str2nr(matchstr($NR_CASE, '\d\+$')))
     elseif exists('*s:Test_' . $NR_CASE)
         call call(function('s:Test_' . $NR_CASE), [])
     else
