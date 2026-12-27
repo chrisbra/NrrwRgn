@@ -447,15 +447,14 @@ func! s:MultiOrder(count) abort
     let actual = filter(getline(1, '$'), 'v:val =~# "^ITEM"')
     call assert_equal(expected, actual, 'regions appear in source order')
 
-    let changed = a:count >= 10 ? 'ITEM010' : 'ITEM001'
-    call append(s:UniqueLine(changed), 'INSERTED')
+    let changed_region = a:count >= 10 ? 10 : 1
+    call append(s:UniqueLine(printf('ITEM%03d', changed_region)), 'INSERTED')
     call s:EditLine(printf('ITEM%03d', a:count), 'LAST-EDITED')
     write
     let expected_source = copy(input)
-    call insert(expected_source, 'INSERTED', a:count >= 10 ? 19 : 1)
+    call insert(expected_source, 'INSERTED', 2 * changed_region - 1)
     let expected_source[-2] = 'LAST-EDITED'
     call s:Buffer(original, expected_source, 'growing an early region preserves later regions')
-
 endfunc
 
 func! s:Test_multi_single() abort
