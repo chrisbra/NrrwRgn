@@ -711,11 +711,14 @@ fun! <sid>WidenRegionMulti(content, instn) abort "{{{1
 			let first    = range[0]
 			let pattern  = printf("%s %%s %s %s %s%s", c_s, "NrrwRgn".key,
 					\ "buffer:", simplify(bufname(buf+0)), c_e)
-			let region_range = first == last ? printf(":%d", first)
-					\ : printf(":%d-%d", first, last)
-			let start_marker = printf("%s Start NrrwRgn%s buffer: %s%s%s",
-					\ c_s, key, simplify(bufname(buf+0)), region_range, c_e)
-			let indexs   = index(a:content, start_marker) + 1
+			" The Start line has the line range of the region (:N or :N-M)
+			" appended to the buffer name. The range is only informative: the
+			" narrowed buffer keeps the range it was created with, while the
+			" remembered range moves after every write. So allow any range.
+			let startpat = '\C\m^\V'. escape(c_s. ' Start NrrwRgn'. key.
+				\ ' buffer: '. simplify(bufname(buf+0)), '\').
+				\ '\m\%(:\d\+\%(-\d\+\)\?\)\?\V'. escape(c_e, '\'). '\m$'
+			let indexs   = match(a:content, startpat) + 1
 			let indexe   = index(a:content, printf(pattern, 'End')) - 1
 			if indexs <= 0 || indexe < -1
 				call s:WarningMsg("Skipping Region ". key)
@@ -732,7 +735,9 @@ fun! <sid>WidenRegionMulti(content, instn) abort "{{{1
 			else
 				let delete_last_line=0
 			endif
-			exe ':silent :'. first. ','. last. 'd _'
+			if last >= first
+				exe ':silent :'. first. ','. last. 'd _'
+			endif
 			call append((first-1), a:content[indexs : indexe])
 			" Recalculate the start and end positions of the narrowed window
 			" so subsequent calls will adjust the region accordingly
@@ -740,6 +745,9 @@ fun! <sid>WidenRegionMulti(content, instn) abort "{{{1
 			if last > line('$')
 				let last = line('$')
 			endif
+			" Remember the new position, so the next write replaces exactly
+			" the lines of this region
+			let s:nrrw_rgn_lines[a:instn].multi[buf][key] = [first, last]
 			if !has_key(s:nrrw_rgn_lines[a:instn].multi, 'single')
 				" original narrowed buffer is going to be closed
 				" so don't renew the matches

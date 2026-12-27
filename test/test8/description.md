@@ -9,7 +9,7 @@ same way as the other test directories.
 From the repository root:
 
 ```sh
-./test/test8/cmd.sh                  # all 45 cases
+./test/test8/cmd.sh                  # all 51 cases
 ./test/test8/cmd.sh --list           # case names
 ./test/test8/cmd.sh multi_buffers repeated_single highlight_cleanup
 VIM_BIN=/path/to/vim ./test/test8/cmd.sh
@@ -38,7 +38,7 @@ the Vim log. `NR_KEEP_TMP=1` preserves all fixtures and logs for debugging.
 | Write-back and lifecycle | 8 | `NR!`, repeated writes, buffer switching, `wq`, `WR`, `WR!`, discarding and disk-vs-buffer writes |
 | Configuration and state | 8 | Highlight cleanup (including unrelated matches), no-highlight setting, protection and read-only buffers, vertical splits, status, synchronization toggles |
 | Visual and navigation | 7 | Linewise, characterwise, multiline and block selections, visual mapping, `NRL`, `NW` |
-| Multi-region | 8 | Single-line and ranged start markers, merging adjacent ranges, disjoint ranges, resizing, multiple source buffers, unprepare, reset, no selection |
+| Multi-region | 14 | Single-line and ranged start markers, merging adjacent ranges, disjoint ranges, resizing, repeated writes, emptied regions, multiple source buffers, unprepare, reset, no selection, source order of many regions |
 | Independent/diff windows | 3 | Range adjustment when two regions are open, merge conflict views, unified diff views |
 
 ## Adding cases
